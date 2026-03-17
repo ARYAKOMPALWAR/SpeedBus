@@ -60,6 +60,18 @@
   box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
 }
 
+.seat.selected.male {
+  background-color: #3b82f6; /* Blue */
+  border: 2px solid #3b82f6;
+  box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3);
+}
+
+.seat.selected.female {
+  background-color: #db2777; /* Pink */
+  border: 2px solid #db2777;
+  box-shadow: 0 4px 6px -1px rgba(219, 39, 119, 0.3);
+}
+
 .seat.booked {
   background-color: var(--error);
   border: 2px solid var(--error);

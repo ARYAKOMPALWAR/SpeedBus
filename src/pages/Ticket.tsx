@@ -1,17 +1,34 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
 import { QrCode, Download, CheckCircle, Bus, User, MapPin, Calendar, Hash } from 'lucide-react';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 
 const Ticket: React.FC = () => {
   const { bookingId } = useParams();
   const location = useLocation();
   const state = location.state || {};
+  const ticketRef = useRef<HTMLDivElement>(null);
   
   const seats = state.seats || ['14', '15'];
   const totalAmount = state.totalAmount || 1700;
   
-  const handleDownload = () => {
-    alert("Downloading PDF Ticket...");
+  const handleDownload = async () => {
+    if (ticketRef.current) {
+      try {
+        const canvas = await html2canvas(ticketRef.current, { scale: 2 });
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+        
+        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+        pdf.save(`SpeedBus-Ticket-${bookingId}.pdf`);
+      } catch (err) {
+        console.error('Failed to generate PDF', err);
+        alert('Failed to generate PDF. Please try again.');
+      }
+    }
   };
 
   return (
@@ -22,7 +39,7 @@ const Ticket: React.FC = () => {
         <p style={{ color: 'var(--text-light)', fontSize: '1.2rem', marginTop: '0.5rem' }}>Your ticket has been booked successfully.</p>
       </div>
 
-      <div className="card" style={{ padding: '0', overflow: 'hidden', border: 'none', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }}>
+      <div ref={ticketRef} className="card" style={{ padding: '0', overflow: 'hidden', border: 'none', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }}>
         <div style={{ backgroundColor: 'var(--primary-color)', color: 'white', padding: '1.5rem 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
             <h2 style={{ fontSize: '1.8rem', marginBottom: '0.2rem' }}>Speed Bus travels</h2>

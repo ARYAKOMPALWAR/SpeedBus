@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, MapPin, Calendar, Bus } from 'lucide-react';
+import { Search, MapPin, Calendar, Bus, User } from 'lucide-react';
 import './Home.css';
 
 const Home: React.FC = () => {
@@ -8,11 +8,12 @@ const Home: React.FC = () => {
   const [source, setSource] = useState('');
   const [destination, setDestination] = useState('');
   const [date, setDate] = useState('');
+  const [isWomenOnly, setIsWomenOnly] = useState(false);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if(source && destination && date) {
-      navigate(`/search?source=${source}&destination=${destination}&date=${date}`);
+      navigate(`/search?source=${source}&destination=${destination}&date=${date}&womenBooking=${isWomenOnly}`);
     } else {
       alert('Please fill all fields');
     }
@@ -62,6 +63,25 @@ const Home: React.FC = () => {
                   onChange={(e) => setDate(e.target.value)}
                   required 
                 />
+              </div>
+              
+              <div className="women-booking-toggle">
+                <div className="wbt-left">
+                  <div className="wbt-icon">
+                    <User size={18} color="#db2777" />
+                  </div>
+                  <div className="wbt-text">
+                    <h4>Booking for women</h4>
+                    <a href="#know-more" onClick={(e) => e.preventDefault()}>Know more</a>
+                  </div>
+                </div>
+                <button 
+                  type="button"
+                  className={`toggle-switch ${isWomenOnly ? 'active' : ''}`}
+                  onClick={() => setIsWomenOnly(!isWomenOnly)}
+                >
+                  <div className="toggle-thumb"></div>
+                </button>
               </div>
 
               <button type="submit" className="btn-primary search-btn">

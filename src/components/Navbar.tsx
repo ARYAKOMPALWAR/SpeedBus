@@ -1,22 +1,27 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Bus, LogOut, Menu, X, Clock } from 'lucide-react';
+import { Bus, LogOut, Menu, X, Clock, User } from 'lucide-react';
+import LoginModal from './LoginModal';
+import { useAuth } from '../context/AuthContext';
 import './Navbar.css';
 
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
-  // Simulating auth state
-  const isAuthenticated = true;
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const { isAuthenticated, logout } = useAuth();
+  
   const isAdmin = true;
   const navigate = useNavigate();
   const location = useLocation();
 
   const handleLogout = () => {
-    // mock logout
+    logout();
+    setIsOpen(false);
     navigate('/');
   };
 
   return (
+    <>
     <nav className="navbar">
       <div className="container navbar-container">
         <Link to="/" className="navbar-logo">
@@ -32,6 +37,10 @@ const Navbar: React.FC = () => {
                 <Clock size={18} style={{marginRight: '6px'}}/>
                 My Bookings
               </Link>
+              <Link to="/profile" className={`nav-link ${location.pathname === '/profile' ? 'active' : ''}`}>
+                <User size={18} style={{marginRight: '6px'}}/>
+                Profile
+              </Link>
               {isAdmin && (
                 <Link to="/admin" className={`nav-link ${location.pathname === '/admin' ? 'active' : ''}`}>Admin Dashboard</Link>
               )}
@@ -41,7 +50,7 @@ const Navbar: React.FC = () => {
               </button>
             </>
           ) : (
-            <button className="btn-primary" onClick={() => alert('Login Modal')}>Login / Register</button>
+            <button className="btn-primary" onClick={() => setIsLoginModalOpen(true)}>Login / Register</button>
           )}
         </div>
 
@@ -57,17 +66,20 @@ const Navbar: React.FC = () => {
           {isAuthenticated ? (
             <>
               <Link to="/bookings" className="nav-link" onClick={() => setIsOpen(false)}>My Bookings</Link>
+              <Link to="/profile" className="nav-link" onClick={() => setIsOpen(false)}>Profile</Link>
               {isAdmin && (
                 <Link to="/admin" className="nav-link" onClick={() => setIsOpen(false)}>Admin Dashboard</Link>
               )}
               <button onClick={() => { handleLogout(); setIsOpen(false); }} className="btn-logout">Logout</button>
             </>
           ) : (
-            <button className="btn-primary" onClick={() => { alert('Login Modal'); setIsOpen(false); }}>Login / Register</button>
+            <button className="btn-primary" onClick={() => { setIsLoginModalOpen(true); setIsOpen(false); }}>Login / Register</button>
           )}
         </div>
       )}
     </nav>
+    <LoginModal isOpen={isLoginModalOpen} onClose={() => setIsLoginModalOpen(false)} />
+    </>
   );
 };
 
